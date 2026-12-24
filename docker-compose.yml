@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: investassist-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-investassist}
+      POSTGRES_USER: ${DB_USER:-investassist}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-investassist}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-investassist} -d ${DB_NAME:-investassist}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

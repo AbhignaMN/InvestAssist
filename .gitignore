@@ -1,0 +1,23 @@
+# Environment files (never commit API keys or secrets)
+.env
+.env.local
+.env.*.local
+
+# Backend (Maven / Java)
+backend/target/
+*.log
+
+# Frontend (Nuxt / Node)
+frontend/node_modules/
+frontend/.nuxt/
+frontend/.output/
+frontend/.nitro/
+frontend/.cache/
+frontend/dist/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
