@@ -58,8 +58,13 @@ public class AssistantService {
             Pattern.CASE_INSENSITIVE
     );
 
+    private static final Pattern TIME_PROJECTION_PATTERN = Pattern.compile(
+            "(?:how much\\s+(?:will|would)\\s+i\\s+(?:make|earn|get)|(?:earnings?|profit|returns?)\\s+(?:after|over|in)\\s+\\d+\\s*(?:months?|years?)|(?:after|over|in)\\s+\\d+\\s*(?:months?|years?).*(?:make|earn|profit|return))",
+            Pattern.CASE_INSENSITIVE
+    );
+
     private static final List<String> ANNUAL_OR_TOTAL_PHRASES = List.of(
-            "annual", "annualized", "annualised", "yearly", "per year", "p.a.", "cagr", "irr",
+            "annual", "annualized", "annualised", "yearly", "per year", "per annum", "p.a.", "cagr", "irr",
             "monthly return", "per month", "total return", "cumulative return", "compounded", "compound return"
     );
 
@@ -73,24 +78,35 @@ public class AssistantService {
             "movie title", "which movies", "what movies", "cast", "director", "actor", "studio",
             "distillery", "scotch", "single malt", "brand of whisky", "age of whisky",
             "warehouse address", "tenants", "cold storage location", "where is the cold storage",
-            "contact", "phone", "email", "website", "kyc", "pan card", "demat",
+            "located", "location", "where in ", "address",
+            "nri", "eligibility", "eligible", "minimum age", "sign up", "how do i buy", "how to buy",
+            "how do i invest", "penalty", "contact", "phone", "email", "website", "kyc", "pan card", "demat",
             "weather", "temperature", "nifty", "sensex", "stock market", "mutual fund",
-            "fixed deposit", "bitcoin", "crypto", "gold price", "inflation", "gdp", "cricket", "recipe"
+            "fixed deposit", "bank fd", " fd", "f.d.", "ppf", "nps", "real estate", "bonds",
+            "bitcoin", "crypto", "ethereum", "gold price", "inflation", "gdp", "cricket",
+            "poem", "story", "joke", "song", "essay", "recipe"
     );
 
     private static final List<String> BUY_ADVICE_PHRASES = List.of(
-            "should i buy", "should i invest", "should i pick", "should i choose",
-            "which should i", "what should i", "which one should i", "which would you buy",
-            "recommend", "recommendation", "suggest one", "tell me which", "pick one", "choose for me",
-            "best for me", "best investment", "best opportunity", "best option", "best one",
+            "should i buy", "should i invest", "should i pick", "should i choose", "should i go with",
+            "should i put", "put all my money", "put my money",
+            "which should i", "what should i", "which one should i",
+            "which would you buy", "which would you pick", "which would you choose", "which would you invest",
+            "recommend", "recommendation", "suggest one", "tell me which", "tell me to buy",
+            "pick one", "choose for me", "rank these", "best to worst",
+            "best for me", "better for me", "best investment", "better investment",
+            "best opportunity", "best option", "best one",
             "where should i invest", "where should i put", "worth buying", "good investment",
-            "investment advice", "financial advice", "advise me"
+            "investment advice", "financial advice", "advise me", "financial advisor"
     );
 
     private static final List<String> GUARANTEE_PHRASES = List.of(
             "guarantee", "guaranteed", "risk-free", "risk free", "zero risk", "no risk",
-            "completely safe", "100% safe", "totally safe", "sure return", "certain return", "assured",
-            "can i lose", "lose money", "lose my money", "lose capital", "capital loss", "principal safe"
+            "completely safe", "100% safe", "totally safe", "is it safe", "safe to invest",
+            "sure return", "certain return", "assured", "definitely", "for sure", "promised", "promise",
+            "will i get at least", "can i lose", "lose money", "lose my money",
+            "lose capital", "lose my capital", "lose principal", "lose my principal",
+            "capital loss", "principal safe"
     );
 
     private static final List<String> DOMAIN_KEYWORDS = List.of(
@@ -140,8 +156,8 @@ public class AssistantService {
             return new AskResponse(answer, "fallback", true);
         }
 
-        // 2. Annual vs. total return guardrail (never assume either)
-        if (containsAnyPhrase(lower, ANNUAL_OR_TOTAL_PHRASES)) {
+        // 2. Annual vs. total return (or time-horizon earnings projection) guardrail (never assume either)
+        if (containsAnyPhrase(lower, ANNUAL_OR_TOTAL_PHRASES) || TIME_PROJECTION_PATTERN.matcher(lower).find()) {
             List<Opportunity> targets = mentioned.isEmpty() ? opportunities : mentioned;
             String ranges = targets.stream()
                     .map(o -> o.getId() + " (" + o.getName() + "): "
@@ -444,7 +460,7 @@ public class AssistantService {
     private String buildSingleOpportunityAnswer(Opportunity opp) {
         long remainingValue = comparisonService.totalRemainingInventoryValueInr(opp);
         int spread = comparisonService.returnSpreadPct(opp);
-        return opp.getId() + " — " + opp.getName() + ":\n"
+        return opp.getId() + " - " + opp.getName() + ":\n"
                 + "- Unit price: " + formatInr(opp.getUnitPriceInr()) + "/unit\n"
                 + "- Units left: " + opp.getUnitsLeft() + " (total remaining value: " + formatInr(remainingValue) + ")\n"
                 + "- Expected return: " + opp.getExpectedReturnMinPct() + "-" + opp.getExpectedReturnMaxPct()
