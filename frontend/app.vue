@@ -683,7 +683,7 @@ onMounted(() => {
   padding: 1.1rem 1.25rem;
 }
 
-.disclosure-card strong {
+.disclosure-card > strong {
   display: block;
   font-size: 0.85rem;
   color: #f8fafc;

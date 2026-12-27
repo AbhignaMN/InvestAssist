@@ -8,6 +8,22 @@ An AI-assisted investment opportunity explorer where an investor can understand 
 
 ---
 
+## Screenshots
+
+### Overview & Live Database Status
+![InvestAssist Hero Overview](docs/screenshots/01-hero-overview.png)
+
+### Sample Opportunities (Loaded from PostgreSQL)
+![Sample Opportunities Cards](docs/screenshots/02-opportunity-cards.png)
+
+### Side-by-Side Comparison Table
+![Side-by-Side Comparison Table](docs/screenshots/03-comparison-table.png)
+
+### AI Investment Assistant (Deterministic Java + Guardrails)
+![AI Investment Assistant Chat](docs/screenshots/04-ai-assistant-chat.png)
+
+---
+
 ## Tech Stack
 
 - **Backend:** Java 21, Spring Boot 3.5 (Maven Wrapper included — no global Maven installation required)
