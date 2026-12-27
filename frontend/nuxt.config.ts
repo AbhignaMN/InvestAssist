@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
+  ssr: false,
   devtools: { enabled: false },
   telemetry: false,
   runtimeConfig: {
